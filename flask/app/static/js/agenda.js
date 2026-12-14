@@ -408,43 +408,43 @@
     }
 
     function definirModoModalAta(editando) {
-    el.minutesOverlay.querySelector(".modal-head h2").textContent = editando ? "Editar ata" : "Adicionar nova ata";
-    el.minutesForm.querySelector('button[type="submit"]').textContent = editando ? "Salvar alterações" : "Adicionar ata";
-    el.minutesFile.required = !editando;
-}
+        el.minutesOverlay.querySelector(".modal-head h2").textContent = editando ? "Editar ata" : "Adicionar nova ata";
+        el.minutesForm.querySelector('button[type="submit"]').textContent = editando ? "Salvar alterações" : "Adicionar ata";
+        el.minutesFile.required = !editando;
+    }
 
-function abrirFormularioAta() {
-    state.atasEditandoId = null;
-    el.minutesForm.reset();
-    el.minutesFileName.textContent = "PDF, DOC ou DOCX";
-    definirModoModalAta(false);
-    el.minutesOverlay.classList.add("open");
-    window.setTimeout(() => document.getElementById("minutesNumber")?.focus(), 50);
-}
+    function abrirFormularioAta() {
+        state.atasEditandoId = null;
+        el.minutesForm.reset();
+        el.minutesFileName.textContent = "PDF, DOC ou DOCX";
+        definirModoModalAta(false);
+        el.minutesOverlay.classList.add("open");
+        window.setTimeout(() => document.getElementById("minutesNumber")?.focus(), 50);
+    }
 
-function abrirEdicaoAta(id) {
-    const ata = state.atas.find((item) => item.id === id);
-    if (!ata) return;
-    state.atasEditandoId = id;
-    el.minutesForm.reset();
-    document.getElementById("minutesNumber").value = ata.numero || "";
-    document.getElementById("minutesDate").value = ata.data || "";
-    document.getElementById("minutesType").value = ata.tipo || "";
-    document.getElementById("minutesAgenda").value = ata.pauta || "";
-    document.getElementById("minutesParticipants").value = ata.participantes || "";
-    el.minutesFileName.textContent = ata.arquivo?.nome
-        ? `Atual: ${ata.arquivo.nome} (selecione outro só para substituir)`
-        : "PDF, DOC ou DOCX";
-    definirModoModalAta(true);
-    el.minutesOverlay.classList.add("open");
-}
+    function abrirEdicaoAta(id) {
+        const ata = state.atas.find((item) => item.id === id);
+        if (!ata) return;
+        state.atasEditandoId = id;
+        el.minutesForm.reset();
+        document.getElementById("minutesNumber").value = ata.numero || "";
+        document.getElementById("minutesDate").value = ata.data || "";
+        document.getElementById("minutesType").value = ata.tipo || "";
+        document.getElementById("minutesAgenda").value = ata.pauta || "";
+        document.getElementById("minutesParticipants").value = ata.participantes || "";
+        el.minutesFileName.textContent = ata.arquivo?.nome
+            ? `Atual: ${ata.arquivo.nome} (selecione outro só para substituir)`
+            : "PDF, DOC ou DOCX";
+        definirModoModalAta(true);
+        el.minutesOverlay.classList.add("open");
+    }
 
-function fecharFormularioAta() {
-    state.atasEditandoId = null;
-    el.minutesOverlay.classList.remove("open");
-    el.minutesFormError.textContent = "";
-    el.minutesFormError.classList.add("hidden");
-}
+    function fecharFormularioAta() {
+        state.atasEditandoId = null;
+        el.minutesOverlay.classList.remove("open");
+        el.minutesFormError.textContent = "";
+        el.minutesFormError.classList.add("hidden");
+    }
 
     function filtrarAtas() {
         state.atasPagina = 1;
@@ -647,52 +647,52 @@ function fecharFormularioAta() {
     }
 
     async function salvarAta(event) {
-    event.preventDefault();
-    el.minutesFormError.textContent = "";
-    el.minutesFormError.classList.add("hidden");
+        event.preventDefault();
+        el.minutesFormError.textContent = "";
+        el.minutesFormError.classList.add("hidden");
 
-    const editandoId = state.atasEditandoId;
-    const submit = el.minutesForm.querySelector('button[type="submit"]');
-    const formData = new FormData();
-    formData.append("numero", document.getElementById("minutesNumber").value.trim());
-    formData.append("data", document.getElementById("minutesDate").value);
-    formData.append("tipo", document.getElementById("minutesType").value);
-    formData.append("pauta", document.getElementById("minutesAgenda").value.trim());
-    formData.append("participantes", document.getElementById("minutesParticipants").value.trim());
+        const editandoId = state.atasEditandoId;
+        const submit = el.minutesForm.querySelector('button[type="submit"]');
+        const formData = new FormData();
+        formData.append("numero", document.getElementById("minutesNumber").value.trim());
+        formData.append("data", document.getElementById("minutesDate").value);
+        formData.append("tipo", document.getElementById("minutesType").value);
+        formData.append("pauta", document.getElementById("minutesAgenda").value.trim());
+        formData.append("participantes", document.getElementById("minutesParticipants").value.trim());
 
-    const arquivo = el.minutesFile.files[0];
-    if (arquivo) formData.append("arquivo", arquivo);
+        const arquivo = el.minutesFile.files[0];
+        if (arquivo) formData.append("arquivo", arquivo);
 
-    submit.disabled = true;
-    submit.textContent = editandoId ? "Salvando..." : "Adicionando...";
-    try {
-        const url = editandoId ? `${MINUTES_API_URL}/${editandoId}` : MINUTES_API_URL;
-        const response = await fetch(url, {
-            method: editandoId ? "PUT" : "POST",
-            headers: { Accept: "application/json" },
-            body: formData,
-        });
-        const ata = await response.json().catch(() => ({}));
-        if (!response.ok) {
-            throw new Error(ata.erro || (editandoId
-                ? "Não foi possível atualizar a ata."
-                : "Não foi possível adicionar a ata."));
+        submit.disabled = true;
+        submit.textContent = editandoId ? "Salvando..." : "Adicionando...";
+        try {
+            const url = editandoId ? `${MINUTES_API_URL}/${editandoId}` : MINUTES_API_URL;
+            const response = await fetch(url, {
+                method: editandoId ? "PUT" : "POST",
+                headers: { Accept: "application/json" },
+                body: formData,
+            });
+            const ata = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(ata.erro || (editandoId
+                    ? "Não foi possível atualizar a ata."
+                    : "Não foi possível adicionar a ata."));
+            }
+
+            el.minutesForm.reset();
+            el.minutesFileName.textContent = "PDF, DOC ou DOCX";
+            fecharFormularioAta();
+            if (!editandoId) state.atasPagina = 1;
+            await carregarAtas(true);
+            showFeedback(editandoId ? "Ata atualizada com sucesso." : "Ata adicionada com sucesso.");
+        } catch (error) {
+            el.minutesFormError.textContent = error.message;
+            el.minutesFormError.classList.remove("hidden");
+        } finally {
+            submit.disabled = false;
+            submit.textContent = state.atasEditandoId ? "Salvar alterações" : "Adicionar ata";
         }
-
-        el.minutesForm.reset();
-        el.minutesFileName.textContent = "PDF, DOC ou DOCX";
-        fecharFormularioAta();
-        if (!editandoId) state.atasPagina = 1;
-        await carregarAtas(true);
-        showFeedback(editandoId ? "Ata atualizada com sucesso." : "Ata adicionada com sucesso.");
-    } catch (error) {
-        el.minutesFormError.textContent = error.message;
-        el.minutesFormError.classList.remove("hidden");
-    } finally {
-        submit.disabled = false;
-        submit.textContent = state.atasEditandoId ? "Salvar alterações" : "Adicionar ata";
     }
-}
 
     async function excluirAta(id) {
         if (!window.confirm("Deseja apagar esta ata e o arquivo anexado?")) return;
@@ -3319,6 +3319,22 @@ function fecharFormularioAta() {
             .some((value) => (value || "").toLowerCase().includes(searchTerm));
     }
 
+    // converte "9:00", "09:00", "9:00:" ou "09:00:00" em minutos desde 00:00,
+    // para ordenar pelo horário real e não pelo texto
+    // (como texto, "11:00" viria antes de "9:00")
+    function horaParaMinutos(hora) {
+        const match = String(hora || "").trim().match(/^(\d{1,2}):(\d{2})/);
+        if (!match) return Number.MAX_SAFE_INTEGER; // sem hora válida vai para o fim
+        return Number(match[1]) * 60 + Number(match[2]);
+    }
+
+    // padroniza qualquer variação de hora ("9:00", "9:00:", "09:00:00") para "HH:MM"
+    function normalizarHora(hora) {
+        const match = String(hora || "").trim().match(/^(\d{1,2}):(\d{2})/);
+        if (!match) return "";
+        return `${match[1].padStart(2, "0")}:${match[2]}`;
+    }
+
     function renderDay() {
         const dateObj = parseISODate(state.selectedDate);
         el.selectedDateTitle.textContent = `${WEEKDAY_FULL[dateObj.getDay()]}, ${dateObj.getDate()} de ${MONTHS[dateObj.getMonth()].toLowerCase()}`;
@@ -3326,7 +3342,10 @@ function fecharFormularioAta() {
 
         const items = state.compromissos
             .filter(compromissoFiltrado)
-            .sort((a, b) => (a.horaInicio || "").localeCompare(b.horaInicio || ""));
+            .sort((a, b) =>
+                horaParaMinutos(a.horaInicio) - horaParaMinutos(b.horaInicio)
+                || horaParaMinutos(a.horaFim) - horaParaMinutos(b.horaFim)
+            );
 
         el.daySummary.textContent = items.length === 0
             ? "Nenhum compromisso encontrado para os filtros atuais."
@@ -3359,8 +3378,8 @@ function fecharFormularioAta() {
 
             card.innerHTML = `
                 <div class="time-box">
-                    <strong>${escapeHtml(item.horaInicio || "--:--")}</strong>
-                    <span>${item.horaFim ? `até ${escapeHtml(item.horaFim)}` : "sem fim"}</span>
+                    <strong>${escapeHtml(normalizarHora(item.horaInicio) || "--:--")}</strong>
+                    <span>${item.horaFim ? `até ${escapeHtml(normalizarHora(item.horaFim))}` : "sem fim"}</span>
                 </div>
                 <div class="appointment-body">
                     <h3>${escapeHtml(item.titulo)}</h3>
@@ -3430,8 +3449,9 @@ function fecharFormularioAta() {
             el.apptId.value = item.id;
             el.fTitulo.value = item.titulo || "";
             el.fData.value = item.data || state.selectedDate;
-            el.fHoraInicio.value = item.horaInicio || "";
-            el.fHoraFim.value = item.horaFim || "";
+            // normaliza para HH:MM — o input type="time" rejeita formatos como "9:00:"
+            el.fHoraInicio.value = normalizarHora(item.horaInicio);
+            el.fHoraFim.value = normalizarHora(item.horaFim);
             el.fHoraFim.dataset.manual = item.horaFim ? "true" : "false";
             el.fResponsavel.value = item.responsavel || "";
             el.fLocal.value = item.local || "";
@@ -3455,8 +3475,8 @@ function fecharFormularioAta() {
         return {
             titulo: el.fTitulo.value.trim(),
             data: el.fData.value,
-            horaInicio: el.fHoraInicio.value,
-            horaFim: el.fHoraFim.value,
+            horaInicio: normalizarHora(el.fHoraInicio.value),
+            horaFim: normalizarHora(el.fHoraFim.value),
             responsavel: el.fResponsavel.value.trim(),
             local: el.fLocal.value.trim(),
             status: el.fStatus.value,
